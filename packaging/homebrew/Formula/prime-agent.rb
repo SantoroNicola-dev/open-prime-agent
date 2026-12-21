@@ -12,15 +12,15 @@
 # Submission note: the sha256 below is a placeholder, filled from the
 # v1.0.0 release's SHA256SUMS when the tag publishes.
 class PrimeAgent < Formula
-  desc "Coding agent harness with a persistent Python control environment"
-  homepage "https://github.com/SantoroNicola-dev/prime-agent"
-  url "https://github.com/SantoroNicola-dev/prime-agent/releases/download/v1.0.0/prime-agent-1.0.0-src.tar.gz"
+  desc "Open Prime Agent (OPA): coding agent harness with a persistent Python control environment"
+  homepage "https://github.com/SantoroNicola-dev/open-prime-agent"
+  url "https://github.com/SantoroNicola-dev/open-prime-agent/releases/download/v1.0.0/prime-agent-1.0.0-src.tar.gz"
   # TODO: replace with the v1.0.0 src-tarball sha256 from the release SHA256SUMS
   sha256 "0000000000000000000000000000000000000000000000000000000000000000"
   license "MIT"
 
   livecheck do
-    url "https://github.com/SantoroNicola-dev/prime-agent/releases/latest"
+    url "https://github.com/SantoroNicola-dev/open-prime-agent/releases/latest"
     # Stable releases only: the beta cuts (-beta.N) build no source tarball.
     regex(/prime-agent-v?(\d+(?:\.\d+)+)-src\.tar\.gz/i)
   end
@@ -39,10 +39,12 @@ class PrimeAgent < Formula
     libexec.install "prime-agent-runtime", "skills"
     libexec.install "models.bundled.json", "mcp-services.bundled.json"
     libexec.install "LICENSE", "README.md"
+    bin.install_symlink libexec/"prime-agent" => "opa"
     bin.install_symlink libexec/"prime-agent"
   end
 
   test do
+    assert_match version.to_s, shell_output("#{bin}/opa --version")
     assert_match version.to_s, shell_output("#{bin}/prime-agent --version")
   end
 end

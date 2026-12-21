@@ -1,5 +1,5 @@
 #!/bin/sh
-# install-rust.sh — one-command installer for the Rust build of Prime Agent.
+# install-rust.sh — one-command installer for Open Prime Agent (OPA) (Rust build).
 #
 # THE KEYWORD TAKEOVER: the Rust port installs under the product keyword
 # PRIME-AGENT — the launcher lands at ~/.local/bin/prime-agent, the payload
@@ -174,9 +174,10 @@ die() { echo "install-rust.sh: $1" >&2; exit 1; }
 
 usage() {
   cat <<'USAGE'
-install-rust.sh — install the Rust build of Prime Agent under the prime-agent keyword.
+install-rust.sh — install Open Prime Agent (OPA) (Rust build).
 
-The launcher lands at $PRIME_AGENT_RUST_PREFIX/bin/prime-agent and the payload at
+The launcher lands at $PRIME_AGENT_RUST_PREFIX/bin/opa (with a compatibility alias
+at $PRIME_AGENT_RUST_PREFIX/bin/prime-agent) and the payload at
 $PRIME_AGENT_RUST_PREFIX/share/prime-agent/ (default prefix ~/.local). The installed
 TypeScript product is taken over: its daemon is stopped with its own shutdown request,
 its native install is preserved under share/prime-agent-legacy, and its npm package is
@@ -661,7 +662,7 @@ title() {
   if [ -n "$ui_pid" ]; then
     printf '%s\n' "$1" > "$ui_brand"
   else
-    printf ' %sInstalling PRIME Agent%s  %s%s%s\n\n' "$C_BOLD" "$C_RESET" "$C_DIM" "$1" "$C_RESET" >&2
+    printf ' %sInstalling Open Prime Agent (OPA)%s  %s%s%s\n\n' "$C_BOLD" "$C_RESET" "$C_DIM" "$1" "$C_RESET" >&2
   fi
 }
 # step_start <label>: the step is running (the spinner row on a terminal;
@@ -2546,8 +2547,9 @@ elif [ "$MODE" = source ]; then
 {
   "name": "prime-agent",
   "version": "${VERSION}",
-  "description": "Prime Agent: the RLM coding agent (Rust build)",
+  "description": "Open Prime Agent (OPA): the RLM coding agent (Rust build)",
   "bin": {
+    "opa": "${BINARY_NAME}",
     "prime-agent": "${BINARY_NAME}"
   },
   "piConfig": {
@@ -2843,6 +2845,10 @@ if [ "$WINDOWS" = "yes" ] \
   fi
 fi
 launcher_tmp=""
+opa_launcher_tmp=""
+opa_cmd_tmp=""
+preserved_opa_launcher=""
+preserved_opa_cmd_file=""
 npm_launcher_backup=""
 cmd_tmp=""
 preserved_cmd_file=""
@@ -2881,6 +2887,8 @@ on_exit() {
       || echo "warning: restore the native launcher from ${npm_launcher_backup} to ${launcher}" >&2
   fi
   [ -n "$launcher_tmp" ] && rm -f "$launcher_tmp" 2>/dev/null || true
+  [ -n "${opa_launcher_tmp:-}" ] && rm -f "$opa_launcher_tmp" 2>/dev/null || true
+  [ -n "${opa_cmd_tmp:-}" ] && rm -f "$opa_cmd_tmp" 2>/dev/null || true
   [ -n "${cmd_tmp:-}" ] && rm -f "$cmd_tmp" 2>/dev/null || true
   # The extraction stage is disposable on every failed path: a successful
   # publish renamed the stage into ${share_dir}, so the stale path no longer
@@ -2907,6 +2915,18 @@ on_exit() {
       echo "note: the existing prime-agent.cmd was restored to ${bin_dir}/prime-agent.cmd — the install did not complete" >&2
     fi
     preserved_cmd_file=""
+  fi
+  if [ -n "${preserved_opa_launcher:-}" ]; then
+    if mv "$preserved_opa_launcher" "${bin_dir}/opa" 2>/dev/null; then
+      echo "note: the existing opa command was restored to ${bin_dir}/opa — the install did not complete" >&2
+    fi
+    preserved_opa_launcher=""
+  fi
+  if [ -n "${preserved_opa_cmd_file:-}" ]; then
+    if mv "$preserved_opa_cmd_file" "${bin_dir}/opa.cmd" 2>/dev/null; then
+      echo "note: the existing opa.cmd was restored to ${bin_dir}/opa.cmd — the install did not complete" >&2
+    fi
+    preserved_opa_cmd_file=""
   fi
   # THE FAILED-INSTALL DAEMON NOTE (the Windows stop-before-publish ruling):
   # a failed install has restored every FILE it displaced, but a daemon
@@ -3216,6 +3236,43 @@ EOF
   # clobber the fresh .cmd at exit).
   preserved_cmd_file=""
 fi
+# Install the primary `opa` launcher (and `opa.cmd` twin on Windows) beside
+# `prime-agent` (kept as a compatibility alias).
+opa_launcher="${bin_dir}/opa"
+if [ -e "$opa_launcher" ] || [ -L "$opa_launcher" ]; then
+  if [ -f "$opa_launcher" ] && grep -q 'launcher written by install-rust.sh' "$opa_launcher" 2>/dev/null; then
+    :
+  else
+    preserved_opa_path="$(fresh_slot "${bin_dir}/opa.pre-takeover")"
+    mv "$opa_launcher" "$preserved_opa_path" \
+      || die "could not preserve the existing file at ${opa_launcher}; resolve it and re-run"
+    preserved_opa_launcher="$preserved_opa_path"
+    note "note: an unrelated opa command existed at ${opa_launcher};"
+    note "  it was preserved at ${preserved_opa_path}"
+  fi
+fi
+opa_launcher_tmp="$(mktemp "${bin_dir}/.opa.XXXXXX")"
+cp "$install_probe_launcher" "$opa_launcher_tmp"
+chmod 0755 "$opa_launcher_tmp"
+mv -f "$opa_launcher_tmp" "$opa_launcher"
+opa_launcher_tmp=""
+preserved_opa_launcher=""
+if [ "$WINDOWS" = "yes" ]; then
+  opa_cmd_launcher="${bin_dir}/opa.cmd"
+  if [ -f "$opa_cmd_launcher" ] \
+     && ! grep -q 'launcher written by install-rust.sh' "$opa_cmd_launcher" 2>/dev/null; then
+    preserved_opa_cmd_path="$(fresh_slot "${bin_dir}/opa.cmd.pre-takeover")"
+    mv "$opa_cmd_launcher" "$preserved_opa_cmd_path" \
+      || die "could not preserve the existing file at ${opa_cmd_launcher}; resolve it and re-run"
+    preserved_opa_cmd_file="$preserved_opa_cmd_path"
+    note "note: an unrelated ${opa_cmd_launcher} existed; it was preserved at ${preserved_opa_cmd_path}"
+  fi
+  opa_cmd_tmp="$(mktemp "${bin_dir}/.opa-cmd.XXXXXX")"
+  cp "$cmd_launcher" "$opa_cmd_tmp"
+  mv -f "$opa_cmd_tmp" "$opa_cmd_launcher"
+  opa_cmd_tmp=""
+  preserved_opa_cmd_file=""
+fi
 # The Rust launcher is live: the takeover stands — the displaced TS tree
 # stays in its legacy slot (with the printed rollback commands) and the
 # preserved command file stays in its aside slot.
@@ -3462,7 +3519,7 @@ fi
 # result, one dim line of where things went, the takeover's undo line, and
 # every must-do next step as an amber line plus the exact command.
 ui_stop
-say "launcher:  ${launcher}"
+say "launcher:  ${opa_launcher} (alias: ${launcher})"
 say "payload:   ${share_dir}"
 if [ -d "$old" ] && grep -qxF -- "$old" "$generations_record" 2>/dev/null; then
   say "rollback:  ${old} (the previous payload, one generation; swept on the next install)"
@@ -3505,8 +3562,8 @@ if [ "$ts_stop_rust_stopped" = "yes" ] && [ "$rust_leftover" != "yes" ]; then
 fi
 
 printf '\n' >&2
-printf ' %sDone.%s Run %sprime-agent%s to start.\n' "$C_BOLD" "$C_RESET" "$C_BOLD" "$C_RESET" >&2
-dim "installed to $(tilde "$share_dir") · launcher $(tilde "$launcher")"
+printf ' %sDone.%s Run %sopa%s (or %sprime-agent%s) to start.\n' "$C_BOLD" "$C_RESET" "$C_BOLD" "$C_RESET" "$C_BOLD" "$C_RESET" >&2
+dim "installed to $(tilde "$share_dir") · launcher $(tilde "$opa_launcher") (alias: $(tilde "$launcher"))"
 if [ -n "$ts_takeover_from" ]; then
   dim "moved the TypeScript install to $(tilde "$ts_takeover_from") · undo:"
   dim "  ${ts_takeover_undo}"

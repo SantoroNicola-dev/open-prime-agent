@@ -230,7 +230,7 @@ async fn serve_callback(
         let _ = write_response(
             &mut stream,
             "400 Bad Request",
-            oauth_error_page("Prime Agent", "Callback route not found."),
+            oauth_error_page("Open Prime Agent", "Callback route not found."),
         )
         .await;
         return;
@@ -248,7 +248,7 @@ async fn serve_callback(
         let _ = write_response(
             &mut stream,
             "404 Not Found",
-            oauth_error_page("Prime Agent", "Callback route not found."),
+            oauth_error_page("Open Prime Agent", "Callback route not found."),
         )
         .await;
         return;
@@ -261,7 +261,7 @@ async fn serve_callback(
         let _ = write_response(
             &mut stream,
             "400 Bad Request",
-            oauth_error_page("Prime Agent", "State mismatch."),
+            oauth_error_page("Open Prime Agent", "State mismatch."),
         )
         .await;
         return;
@@ -272,8 +272,8 @@ async fn serve_callback(
             &mut stream,
             "400 Bad Request",
             oauth_error_page(
-                "Prime Agent",
-                &format!("Prime Agent authentication failed. Error: {error}"),
+                "Open Prime Agent",
+                &format!("Open Prime Agent authentication failed. Error: {error}"),
             ),
         )
         .await;
@@ -286,7 +286,7 @@ async fn serve_callback(
                 &mut stream,
                 "200 OK",
                 oauth_success_page(
-                    "Prime Agent authentication completed. You can close this window.",
+                    "Open Prime Agent authentication completed. You can close this window.",
                 ),
             )
             .await;
@@ -296,7 +296,7 @@ async fn serve_callback(
             let _ = write_response(
                 &mut stream,
                 "400 Bad Request",
-                oauth_error_page("Prime Agent", "Missing code or state parameter."),
+                oauth_error_page("Open Prime Agent", "Missing code or state parameter."),
             )
             .await;
         }
@@ -363,7 +363,7 @@ fn render_page(title: &str, message: &str) -> String {
 }
 
 fn oauth_success_page(message: &str) -> String {
-    render_page("Prime Agent authentication completed", message)
+    render_page("Open Prime Agent authentication completed", message)
 }
 
 fn oauth_error_page(label: &str, message: &str) -> String {

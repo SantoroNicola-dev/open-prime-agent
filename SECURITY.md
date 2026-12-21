@@ -4,7 +4,7 @@
 
 Do not report security vulnerabilities through public Issues, Discussions, or pull requests.
 
-Report vulnerabilities privately using [GitHub Private Vulnerability Reporting](https://github.com/SantoroNicola-dev/prime-agent/security/advisories/new).
+Report vulnerabilities privately using [GitHub Private Vulnerability Reporting](https://github.com/SantoroNicola-dev/open-prime-agent/security/advisories/new).
 
 Include the following when possible:
 
@@ -22,4 +22,4 @@ Maintainers will assess the report, determine its scope, and coordinate remediat
 
 Security fixes are generally prepared against the default branch and released on a schedule chosen by the maintainers. We do not guarantee fixes for older versions.
 
-For ordinary bugs, feature requests, and support questions, use [GitHub Discussions](https://github.com/SantoroNicola-dev/prime-agent/discussions).
+For ordinary bugs, feature requests, and support questions, use [GitHub Discussions](https://github.com/SantoroNicola-dev/open-prime-agent/discussions).

@@ -1,13 +1,13 @@
 # AGENTS.md
 
-Development rules for Prime Agent (Rust) on SantoroNicola-dev/prime-agent, branch `main`. Every contributor (human or agent) must read this before working on this repo.
+Development rules for Open Prime Agent (OPA) (Rust) on SantoroNicola-dev/open-prime-agent, branch `main`. Every contributor (human or agent) must read this before working on this repo.
 
 ## Repository
 
 - **Never set git identity for commits to this repo's history.** Agents must not set `user.name`/`user.email` (config or `-c`) or `GIT_AUTHOR_NAME`/`GIT_AUTHOR_EMAIL`/ `GIT_COMMITTER_NAME`/`GIT_COMMITTER_EMAIL` for commits that land in this repository. Those commits carry the identity of the ambient git config. If such a commit fails for a missing identity, report it instead of adding config. Allowed: the `*_DATE` variables (the golden corpus pins them for reproducibility), throwaway temp repos created by tests, and the release automation's bot identity.
 - **Never add `Co-authored-by` trailers** — not in commit messages, not in squash suggestions, not as attribution for work merged from branches. A PR's commits carry one identity: the ambient git config's. Fabricated or hand-written trailers (including noreply forms) misattribute commits to unrelated GitHub accounts.
-- The repo is SantoroNicola-dev/prime-agent; the Rust implementation lives on the `main` branch.
-- PRs go to this repo with base `main`: `gh pr create --repo SantoroNicola-dev/prime-agent --base main`.
+- The repo is SantoroNicola-dev/open-prime-agent; the Rust implementation lives on the `main` branch.
+- PRs go to this repo with base `main`: `gh pr create --repo SantoroNicola-dev/open-prime-agent --base main`.
 - CI runs on the org's billing: `.github/workflows/continuous.yml` on `main` pushes and `release.yml` on version tags.
 
 ## Style and structure
@@ -81,7 +81,7 @@ Every user-visible feature ships its adoption telemetry event in the same PR as 
 
 ## Branding
 
-The product is Prime Agent - we are not a pi fork. Scrub "pi"/"pi-mono"/"pi-ai"/ "Prime Intellect"-style naming from all user-visible surfaces (docs, READMEs, CLI help text, error messages, splash/onboarding strings, keybinding hints, TUI labels, and code comments that quote user-facing strings); brand everything Prime Agent. Audit with a repo-wide grep and classify every hit (user-visible vs wire-internal vs comment) before scrubbing, and list the preserved wire identifiers in the PR body so the reviewer can verify none were wrongly scrubbed.
+The product is Open Prime Agent (OPA). Scrub old "pi"/"pi-mono"/"pi-ai"/"Prime Intellect"-style naming from all user-visible surfaces (docs, READMEs, CLI help text, error messages, splash/onboarding strings, keybinding hints, TUI labels, and code comments that quote user-facing strings); brand everything Open Prime Agent (OPA) with `opa` as the primary command (`prime-agent` kept as a compatibility alias). Audit with a repo-wide grep and classify every hit (user-visible vs wire-internal vs comment) before scrubbing, and list the preserved wire identifiers in the PR body so the reviewer can verify none were wrongly scrubbed.
 
 EXPLICIT EXCEPTION: wire-protocol identifiers (e.g. the PI_PACKAGE_DIR env var, settings keys, provider IDs like prime-inference, harness _meta namespaces like ai.primeintellect.prime-agent, lockfile names) stay unchanged, because existing installs, settings files, and clients depend on them — COMPATIBILITY BEATS BRANDING ON THE WIRE.
 

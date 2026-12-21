@@ -1,4 +1,4 @@
-# install.ps1 — the Windows-native installer for Prime Agent (Rust build).
+# install.ps1 — the Windows-native installer for Open Prime Agent (OPA) (Rust build).
 #
 # Local checkout install: run `.\install.ps1` from the repository root.
 # To install from a custom release channel, set PRIME_AGENT_DOWNLOAD_BASE_URL
@@ -570,8 +570,11 @@ if (-not $sourceMode) {
     $pkgManifest = [ordered]@{
         name = 'prime-agent'
         version = $version
-        description = 'Prime Agent: the RLM coding agent (Rust build)'
-        bin = [ordered]@{ 'prime-agent' = 'prime-agent.exe' }
+        description = 'Open Prime Agent (OPA): the RLM coding agent (Rust build)'
+        bin = [ordered]@{
+            'opa' = 'prime-agent.exe'
+            'prime-agent' = 'prime-agent.exe'
+        }
         piConfig = [ordered]@{ name = 'prime-agent'; configDir = '.prime/agent' }
     } | ConvertTo-Json -Depth 4
     [IO.File]::WriteAllText((Join-Path $stage 'package.json'), ($pkgManifest.Replace("`r`n", "`n") + "`n"), [Text.UTF8Encoding]::new($false))
@@ -609,9 +612,12 @@ $marker = "$channelLine`nversion $version"
 # marker validation grep the raw ASCII line.
 Set-Content -LiteralPath (Join-Path $stage '.prime-agent-install') -Value $marker -Encoding Ascii -NoNewline
 
-# The launcher paths (the section below the publish writes both).
+# The launcher paths (the section below the publish writes both names:
+# opa as the primary command, prime-agent as a compatibility alias).
 $launcher = Join-Path $bin 'prime-agent.cmd'
 $shLauncher = Join-Path $bin 'prime-agent'
+$opaLauncher = Join-Path $bin 'opa.cmd'
+$opaShLauncher = Join-Path $bin 'opa'
 
 # --- the publication lock (one writer): a lock DIRECTORY is the atomic
 # --- claim on Windows (mkdir wins exactly once); the holder's pid rides a
@@ -747,6 +753,8 @@ try {
     }
     Preserve-UnownedLauncher $launcher
     Preserve-UnownedLauncher $shLauncher
+    Preserve-UnownedLauncher $opaLauncher
+    Preserve-UnownedLauncher $opaShLauncher
 
     try {
         $cmdShim = @'
@@ -756,6 +764,7 @@ if not defined PRIME_AGENT_CODING_AGENT_DIR set "PRIME_AGENT_CODING_AGENT_DIR=%U
 "%~dp0..\share\prime-agent\prime-agent.exe" %*
 '@
         Set-Content -LiteralPath $launcher -Value $cmdShim
+        Set-Content -LiteralPath $opaLauncher -Value $cmdShim
 
         $shBody = @'
 #!/bin/sh
@@ -765,6 +774,7 @@ exec "$(dirname "$0")/../share/prime-agent/prime-agent.exe" "$@"
 '@
         # LF endings + no BOM: the sh launcher must stay a POSIX file.
         [IO.File]::WriteAllText($shLauncher, $shBody.Replace("`r`n", "`n"))
+        [IO.File]::WriteAllText($opaShLauncher, $shBody.Replace("`r`n", "`n"))
 
         # The launchers are live: the owned-launcher snapshots (the failure
         # restore points) sweep away - nothing lingers after a success.
@@ -1065,6 +1075,7 @@ public static extern IntPtr SendMessageTimeout(IntPtr hWnd, uint Msg, UIntPtr wP
 # --- verify: the launcher must answer --version -----------------------------------
 try {
     $versionOut = (& $launcher --version) 2>$null | Select-Object -First 1
+    $opaVersionOut = (& $opaLauncher --version) 2>$null | Select-Object -First 1
     if ($LASTEXITCODE -ne 0) {
         if ($LASTEXITCODE -eq -1073741515) {
             # 0xC0000135, STATUS_DLL_NOT_FOUND: the launcher's process never
@@ -1078,12 +1089,12 @@ try {
             Write-Warning "the installed launcher failed --version (exit code $LASTEXITCODE; the first run bootstraps the kernel venv - re-run it)"
         }
     } else {
-        Write-Host "installed: $versionOut"
+        Write-Host "installed: $versionOut (opa: $opaVersionOut)"
     }
 } catch {
     Write-Warning "the first --version run failed (the first run bootstraps the kernel venv - re-run it): $($_.Exception.Message)"
 }
-Write-Host "launcher:  $launcher"
+Write-Host "launcher:  $opaLauncher (alias: $launcher)"
 Write-Host "payload:   $share"
 if ($sourceMode) {
     Write-Host "source:    local checkout at $sourceRoot (prime-agent $version)"

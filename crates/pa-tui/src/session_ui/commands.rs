@@ -550,8 +550,8 @@ impl SessionUi {
                 // confirm renders each line truncated, never wrapped).
                 view.overlay = Some(Overlay::Confirm {
                     panel: crate::confirm::ConfirmPanel::yes_no(
-                        "Update Prime Agent",
-                        "Update installs the latest Prime Agent build;\nyour sessions and configuration (~/.prime/agent) are never touched.\n\nThe update runs in the background — restart prime-agent after it\nfinishes to run the new build.",
+                        "Update Open Prime Agent (OPA)",
+                        "Update installs the latest Open Prime Agent build;\nyour sessions and configuration (~/.prime/agent) are never touched.\n\nThe update runs in the background — restart opa after it\nfinishes to run the new build.",
                     ),
                     pending: PendingConfirm::Update,
                 });

@@ -1,4 +1,4 @@
-# Homebrew cask sketch for Prime Agent (Rust rewrite).
+# Homebrew cask sketch for Open Prime Agent (OPA) (Rust rewrite).
 #
 # Living draft: a cask is only installable once this repo is public or a
 # token-authenticated tap exists.
@@ -9,15 +9,15 @@ cask "prime-agent" do
          x86_64: "<sha256 from SHA256SUMS>"
 
   on_arm do
-    url "https://github.com/kevinjosethomas/prime-agent-rs/releases/download/v#{version}/prime-agent-#{version}-aarch64-apple-darwin.tar.gz"
+    url "https://github.com/SantoroNicola-dev/open-prime-agent/releases/download/v#{version}/prime-agent-#{version}-aarch64-apple-darwin.tar.gz"
   end
   on_intel do
-    url "https://github.com/kevinjosethomas/prime-agent-rs/releases/download/v#{version}/prime-agent-#{version}-x86_64-apple-darwin.tar.gz"
+    url "https://github.com/SantoroNicola-dev/open-prime-agent/releases/download/v#{version}/prime-agent-#{version}-x86_64-apple-darwin.tar.gz"
   end
 
-  name "Prime Agent"
-  desc "RLM agent harness"
-  homepage "https://github.com/kevinjosethomas/prime-agent-rs"
+  name "Open Prime Agent (OPA)"
+  desc "Open Prime Agent (OPA): standalone RLM agent harness"
+  homepage "https://github.com/SantoroNicola-dev/open-prime-agent"
 
   livecheck do
     url :url
@@ -27,6 +27,7 @@ cask "prime-agent" do
   # `binary` symlinks into PATH; the binary resolves its package dir from the
   # real executable path (current_exe follows the symlink), so the bundled
   # prime-agent-runtime/ and skills/ next to it in the caskroom just work.
+  binary "prime-agent", target: "opa"
   binary "prime-agent"
 
   zap trash: [

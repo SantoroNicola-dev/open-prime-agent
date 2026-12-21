@@ -1255,6 +1255,7 @@ fn local_source_install_contract_holds_across_entrypoints() {
         "package.json",
         "prime-agent-runtime",
         "skills",
+        "opa.cmd",
     ] {
         assert!(
             ps1.contains(marker),
@@ -1271,6 +1272,7 @@ fn local_source_install_contract_holds_across_entrypoints() {
         "package.json",
         "prime-agent-runtime",
         "skills",
+        "opa_launcher=\"${bin_dir}/opa\"",
     ] {
         assert!(
             sh.contains(marker),

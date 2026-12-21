@@ -218,11 +218,11 @@ pub const COMMAND_SPECS: &[CommandSpec] = &[
         "--source <url>     The https:// origin recorded as the release's install source (managed installs; required there with --archive)",
     ])
     .description(
-        "`prime-agent update` updates a local checkout build or a configured release channel \
-         (via PRIME_AGENT_RUST_INSTALLER_URL / PRIME_AGENT_DOWNLOAD_BASE_URL). Remote upstream \
-         auto-update is disabled in this standalone build; update locally with ./install-rust.sh, \
-         .\\install.ps1, or make install. Your sessions and configuration (~/.prime/agent) are \
-         never touched.",
+        "Open Prime Agent (OPA) update updates a local checkout build or a configured release \
+         channel (via PRIME_AGENT_RUST_INSTALLER_URL / PRIME_AGENT_DOWNLOAD_BASE_URL). Remote \
+         upstream auto-update is disabled in this standalone build; update locally with \
+         ./install-rust.sh, .\\install.ps1, or make install. Your sessions and configuration \
+         (~/.prime/agent) are never touched.",
     ),
     CommandSpec::new(&["model"], "model list [search]", "Inspect available models"),
     CommandSpec::new(&["model", "list"], "model list [search]", "List available models"),
@@ -590,11 +590,12 @@ pub fn format_top_level_help() -> String {
         })
         .collect();
     format!(
-        "{APP_NAME} - AI coding assistant with a Python REPL tool\n\
+        "Open Prime Agent (OPA) - AI coding assistant with a Python REPL tool\n\
          \n\
          Usage:\n\
-         \x20 {APP_NAME} [options] [@files...] [message...]\n\
-         \x20 {APP_NAME} <command> [args...]\n\
+         \x20 opa [options] [@files...] [message...]\n\
+         \x20 opa <command> [args...]\n\
+         \x20 (alias: {APP_NAME})\n\
          \n\
          Options:\n\
          {options}\n\
