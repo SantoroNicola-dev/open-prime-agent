@@ -5,8 +5,9 @@ use std::time::Duration;
 
 use thiserror::Error;
 
-/// Remote provider model catalog URL (empty: disabled in this standalone build).
-pub const MODEL_CATALOG_URL: &str = "";
+/// Public upstream provider model catalog URL.
+pub const MODEL_CATALOG_URL: &str =
+    "https://raw.githubusercontent.com/PrimeIntellect-ai/prime-agent-catalog/main/models/catalog.v1.json";
 
 /// Remote MCP service catalog URL (empty: disabled in this standalone build).
 pub const MCP_SERVICE_CATALOG_URL: &str = "";

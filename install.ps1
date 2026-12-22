@@ -203,20 +203,6 @@ function Test-PrimeAgentRepo([string]$Dir) {
         -and (Test-Path -LiteralPath (Join-Path $Dir 'prime-agent-runtime\pyproject.toml') -PathType Leaf)
 }
 
-function Find-WorkingPython {
-    foreach ($name in @('python', 'python3')) {
-        $cmd = Get-Command $name -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
-        if (-not $cmd) { continue }
-        try {
-            & $cmd.Source -I -c 'import sys' *> $null
-            if ($LASTEXITCODE -eq 0) { return $cmd.Source }
-        } catch {
-            continue
-        }
-    }
-    return $null
-}
-
 function Copy-SourceTreeFiltered([string]$SourceDir, [string]$DestDir, [bool]$ExcludeTestDir) {
     $excludedNames = @('uv.lock', '.venv', '__pycache__', '.pytest_cache', '.ruff_cache', '.mypy_cache', '.git', '.DS_Store', 'node_modules')
     if ($ExcludeTestDir) { $excludedNames += 'test' }
@@ -578,24 +564,6 @@ if (-not $sourceMode) {
         piConfig = [ordered]@{ name = 'prime-agent'; configDir = '.prime/agent' }
     } | ConvertTo-Json -Depth 4
     [IO.File]::WriteAllText((Join-Path $stage 'package.json'), ($pkgManifest.Replace("`r`n", "`n") + "`n"), [Text.UTF8Encoding]::new($false))
-    $catalogCacheDir = Join-Path $targetDir 'catalog-assets'
-    $cachedModels = Join-Path $catalogCacheDir 'models.bundled.json'
-    $cachedMcp = Join-Path $catalogCacheDir 'mcp-services.bundled.json'
-    if ((Test-Path -LiteralPath $cachedModels -PathType Leaf) -and (Test-Path -LiteralPath $cachedMcp -PathType Leaf)) {
-        Copy-Item -LiteralPath $cachedModels -Destination (Join-Path $stage 'models.bundled.json') -Force
-        Copy-Item -LiteralPath $cachedMcp -Destination (Join-Path $stage 'mcp-services.bundled.json') -Force
-    } else {
-        $bundleScript = Join-Path $sourceRoot 'scripts\release\bundle_catalog.py'
-        $pyExe = if (Test-Path -LiteralPath $bundleScript -PathType Leaf) { Find-WorkingPython } else { $null }
-        $bundledOk = $false
-        if ($pyExe) {
-            & $pyExe -I $bundleScript generate --fixture --out $stage *> $null
-            if ($LASTEXITCODE -eq 0) { $bundledOk = $true }
-        }
-        if (-not $bundledOk) {
-            Write-Host "note: skipped bundled catalog generation (compiled fallback models remain available)"
-        }
-    }
     $payloadExe = Join-Path $stage 'prime-agent.exe'
     if (-not (Test-Path $payloadExe -PathType Leaf)) { Fail "the local stage did not contain prime-agent.exe" }
     Step-Ok 'staged' "local payload ($version)"

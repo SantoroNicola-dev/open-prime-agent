@@ -2558,35 +2558,6 @@ elif [ "$MODE" = source ]; then
   }
 }
 EOF
-  if [ -f "${target_dir}/catalog-assets/models.bundled.json" ] \
-     && [ -f "${target_dir}/catalog-assets/mcp-services.bundled.json" ]; then
-    cp -p "${target_dir}/catalog-assets/models.bundled.json" "${stage}/models.bundled.json"
-    cp -p "${target_dir}/catalog-assets/mcp-services.bundled.json" "${stage}/mcp-services.bundled.json"
-  elif [ -f "${SOURCE_ROOT}/scripts/release/bundle_catalog.py" ]; then
-    stage_py="$stage"
-    if [ "$WINDOWS" = "yes" ] && command -v cygpath >/dev/null 2>&1; then
-      stage_py="$(cygpath -w "$stage")"
-    fi
-    bundled_ok="no"
-    if [ -n "$UVPY" ]; then
-      if (cd "$SOURCE_ROOT" && "$UVPY" -I scripts/release/bundle_catalog.py generate --fixture --out "$stage_py" >/dev/null 2>&1); then
-        bundled_ok="yes"
-      fi
-    else
-      for source_py in python python3; do
-        if command -v "$source_py" >/dev/null 2>&1 \
-           && "$source_py" -I -c "import sys" >/dev/null 2>&1; then
-          if (cd "$SOURCE_ROOT" && "$source_py" -I scripts/release/bundle_catalog.py generate --fixture --out "$stage_py" >/dev/null 2>&1); then
-            bundled_ok="yes"
-          fi
-          break
-        fi
-      done
-    fi
-    if [ "$bundled_ok" != "yes" ]; then
-      say "skipped bundled catalog generation (compiled fallback models remain available)"
-    fi
-  fi
   if [ ! -x "${stage}/${BINARY_NAME}" ]; then
     rm -rf "$stage"
     die "the local stage did not contain an executable ${BINARY_NAME} payload"

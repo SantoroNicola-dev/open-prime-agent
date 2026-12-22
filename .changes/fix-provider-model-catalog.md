@@ -1,0 +1,1 @@
+- Restored the live model catalog, including GitHub Copilot models, and stopped local installs from showing synthetic test models.
